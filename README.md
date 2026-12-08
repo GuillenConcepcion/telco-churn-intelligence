@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="images/telco_churn_banner.png" alt="Telco Churn Intelligence Banner" width="100%" />
+</div>
+
 # 📡 Telco Churn Intelligence — Sistema Inteligente de Retención de Clientes
 
 <div align="center">
