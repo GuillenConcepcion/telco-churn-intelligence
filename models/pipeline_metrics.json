@@ -1,0 +1,74 @@
+{
+  "global": {
+    "model_name": "Champion_Calibrated_LGBM",
+    "target": "global",
+    "roc_auc": 0.99,
+    "pr_auc": 0.9762,
+    "brier_score": 0.0327,
+    "lift_top_10pct": 3.77,
+    "lift_top_20pct": 3.7,
+    "accuracy": 0.9539,
+    "macro_f1": 0.9403
+  },
+  "baseline_logistic": {
+    "model_name": "Baseline_LogisticRegression",
+    "target": "baseline_logistic",
+    "roc_auc": 0.9919,
+    "pr_auc": 0.981,
+    "brier_score": 0.0342,
+    "lift_top_10pct": 3.77,
+    "lift_top_20pct": 3.75,
+    "accuracy": 0.951,
+    "macro_f1": 0.9384
+  },
+  "30d": {
+    "model_name": "XGBoost_Calibrated_30d",
+    "target": "30d",
+    "roc_auc": 0.8716,
+    "pr_auc": 0.1819,
+    "brier_score": 0.044,
+    "lift_top_10pct": 3.86,
+    "lift_top_20pct": 3.78,
+    "accuracy": 0.9482,
+    "macro_f1": 0.4867
+  },
+  "60d": {
+    "model_name": "XGBoost_Calibrated_60d",
+    "target": "60d",
+    "roc_auc": 0.9163,
+    "pr_auc": 0.5018,
+    "brier_score": 0.0717,
+    "lift_top_10pct": 4.46,
+    "lift_top_20pct": 3.81,
+    "accuracy": 0.8872,
+    "macro_f1": 0.662
+  },
+  "90d": {
+    "model_name": "XGBoost_Calibrated_90d",
+    "target": "90d",
+    "roc_auc": 0.9435,
+    "pr_auc": 0.7177,
+    "brier_score": 0.0726,
+    "lift_top_10pct": 3.89,
+    "lift_top_20pct": 3.76,
+    "accuracy": 0.8935,
+    "macro_f1": 0.8392
+  },
+  "discriminative_catboost": {
+    "model_name": "Champion_Discriminative_CatBoost",
+    "target": "discriminative_catboost",
+    "roc_auc": 0.992,
+    "pr_auc": 0.98,
+    "brier_score": 0.0329,
+    "lift_top_10pct": 3.77,
+    "lift_top_20pct": 3.71,
+    "accuracy": 0.956,
+    "macro_f1": 0.9446
+  },
+  "financial_summary": {
+    "expected_saved_revenue_usd": 140174.34,
+    "retention_cost_usd": 17022.0,
+    "expected_net_value_usd": 123152.34,
+    "overall_roi_pct": 723.5
+  }
+}

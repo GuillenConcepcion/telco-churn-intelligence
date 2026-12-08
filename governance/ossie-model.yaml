@@ -1,0 +1,222 @@
+# ==============================================================================
+# APACHE OSSIE (OPEN SEMANTIC INTERCHANGE - OSI) SPECIFICATION
+# Project: Telco Churn Intelligence — Odysseus AI Platform
+# Lead Architect & Data Steward: Guillén Concepción (guillenconcepcion@gmail.com)
+# References:
+#   - Apache Ossie Specification (https://github.com/apache/ossie)
+#   - MIT CISR "The Case for a Semantic Layer" (Lefebvre, Wixom, Legner et al., 2026)
+#   - EJIS "Unpacking data democratization via CoPs" (Lefebvre & Legner, 2026)
+#   - Modern Data 101 "The Human Side of the Semantic Layer" (Nikolidakis, 2026)
+# ==============================================================================
+
+ossie_version: "1.0.0"
+
+governance_metadata:
+  domain: "Telecommunications Customer Intelligence & Retention"
+  boundary_object_id: "BO-TELCO-CHURN-001"
+  communities_of_practice:
+    embedding_work_practices: "CoP-Customer-Retention-Operations"
+    tools_and_methods: "CoP-Odysseus-MLOps-Engineering"
+    collective_awareness: "CoP-Enterprise-Data-Literacy"
+  spanner_in_practice:
+    name: "Guillén Concepción"
+    role: "Senior Data Scientist & MLOps Engineer"
+    email: "guillenconcepcion@gmail.com"
+    linkedin: "https://www.linkedin.com/in/guillen-concepcion-25266b127"
+    github: "https://github.com/GuillenConcepcion"
+  quality_guardrails:
+    mcar_test_alpha: 0.05
+    psi_warning_threshold: 0.10
+    psi_critical_retrain_threshold: 0.25
+    ks_drift_alpha: 0.05
+
+semantic_models:
+  - name: telco_churn_semantic_layer
+    description: >
+      Capa semántica unificada para el análisis de abandono de clientes (Churn),
+      calidad de servicio (QoS), fricción de cobranza y valor de vida del cliente (CLV).
+      Garantiza que el significado de las métricas sobreviva a la traducción entre
+      Finanzas, Operaciones de Red, Retención y Agentes GenAI.
+
+    datasets:
+      - name: telco_customers_enriched
+        physical_source: "data/processed/telco_churn_enriched.parquet"
+        fallback_source: "data/processed/telco_churn_enriched.csv"
+        primary_key: "customerID"
+        description: "Dataset curado a nivel de suscriptor con señales de red, tickets, pagos y horizontes de baja."
+
+        fields:
+          # Identidad y Demografía
+          - name: customerID
+            data_type: STRING
+            role: primary_key
+            description: "Identificador único e inmutable del suscriptor."
+          - name: SeniorCitizen
+            data_type: INTEGER
+            role: dimension
+            description: "Indicador binario demográfico (1 = Adulto mayor >= 65 años, 0 = No)."
+          - name: Contract
+            data_type: STRING
+            role: dimension
+            allowed_values: ["Month-to-month", "One year", "Two year"]
+            description: "Modalidad contractual vigente del cliente."
+          - name: InternetService
+            data_type: STRING
+            role: dimension
+            allowed_values: ["DSL", "Fiber optic", "No"]
+            description: "Tecnología de acceso a internet contratada."
+          - name: PaymentMethod
+            data_type: STRING
+            role: dimension
+            description: "Método de pago registrado para facturación recurrente."
+
+          # Permanencia y Supervivencia
+          - name: tenure_months
+            expr: "tenure_months"
+            data_type: FLOAT
+            role: measure_input
+            description: "Meses de permanencia activa hasta el evento de baja o censura (tenure=0 ajustado a 0.5m)."
+          - name: event_observed
+            expr: "event_observed"
+            data_type: INTEGER
+            role: target_flag
+            description: "Indicador de evento observado para análisis de supervivencia Kaplan-Meier / Cox (1 = Baja, 0 = Censurado/Activo)."
+
+          # Señales Operativas de Red y Soporte (QoS)
+          - name: dropped_calls_pct
+            expr: "dropped_calls_pct"
+            data_type: FLOAT
+            unit: "percentage"
+            valid_range: [0.1, 25.0]
+            description: "Porcentaje de llamadas caídas o microcortes de sesión en los últimos 30 días."
+          - name: support_tickets_30d
+            expr: "support_tickets_30d"
+            data_type: INTEGER
+            description: "Tickets técnicos o reclamos abiertos por el cliente en los últimos 30 días."
+          - name: support_tickets_90d
+            expr: "support_tickets_90d"
+            data_type: INTEGER
+            description: "Tickets técnicos o reclamos acumulados en los últimos 90 días."
+
+          # Señales de Desenganche (Disengagement)
+          - name: data_usage_gb
+            expr: "data_usage_gb"
+            data_type: FLOAT
+            unit: "GB"
+            description: "Volumen mensual de tráfico de datos consumido en Gigabytes."
+          - name: data_usage_trend_pct
+            expr: "data_usage_trend_pct"
+            data_type: FLOAT
+            unit: "percentage"
+            description: "Variación porcentual del consumo de datos en los últimos 60-90 días (valores negativos severos indican desenganche previo a la baja)."
+
+          # Fricción Financiera y Facturación
+          - name: MonthlyCharges
+            expr: "MonthlyCharges"
+            data_type: FLOAT
+            unit: "USD"
+            description: "Cargo recurrente mensual facturado al suscriptor."
+          - name: TotalCharges
+            expr: "TotalCharges"
+            data_type: FLOAT
+            unit: "USD"
+            description: "Cargos totales históricos acumulados (imputado con mediana en altas nuevas)."
+          - name: payment_delay_days
+            expr: "payment_delay_days"
+            data_type: INTEGER
+            unit: "days"
+            valid_range: [0, 45]
+            description: "Días promedio de retraso respecto a la fecha de vencimiento de factura."
+          - name: payment_failures_count
+            expr: "payment_failures_count"
+            data_type: INTEGER
+            description: "Cantidad de rechazos o fallos de cobro registrados en pasarela de pago."
+          - name: clv_estimated
+            expr: "clv_estimated"
+            data_type: FLOAT
+            unit: "USD"
+            description: "Customer Lifetime Value estimado considerando un margen operativo neto del 65% y permanencia residual proyectada."
+
+          # Horizontes Multiventana de Abandono
+          - name: churn_binary
+            expr: "churn_binary"
+            data_type: INTEGER
+            description: "Estado general de abandono observado (1 = Churn, 0 = Retenido)."
+          - name: churn_30d
+            expr: "churn_30d"
+            data_type: INTEGER
+            description: "Abandono crítico en ventana táctica inmediata (<= 30 días)."
+          - name: churn_60d
+            expr: "churn_60d"
+            data_type: INTEGER
+            description: "Abandono en ventana operativa media (<= 60 días)."
+          - name: churn_90d
+            expr: "churn_90d"
+            data_type: INTEGER
+            description: "Abandono en ventana trimestral estratégica (<= 90 días)."
+
+    metrics:
+      - name: overall_churn_rate
+        label: "Tasa Global de Abandono (Overall Churn Rate)"
+        type: ratio
+        expression: "AVG(churn_binary) * 100.0"
+        unit: "percentage"
+        owner_team: "CoP-Customer-Retention-Operations"
+        ai_context:
+          synonyms: ["tasa de churn", "attrition rate", "porcentaje de bajas", "customer churn"]
+          business_meaning: >
+            Proporción oficial de clientes que han cancelado su suscripción sobre la base total activa.
+          translation_guardrail: >
+            No confundir con 'payment_delay_days > 0'. Un cliente con mora o fallo de pago sigue siendo
+            activo hasta que 'churn_binary == 1'.
+
+      - name: tactical_churn_rate_30d
+        label: "Tasa de Abandono Táctico a 30 Días"
+        type: ratio
+        expression: "AVG(churn_30d) * 100.0"
+        unit: "percentage"
+        owner_team: "CoP-Customer-Retention-Operations"
+        ai_context:
+          synonyms: ["churn inmediato", "bajas a 30 días", "riesgo inminente"]
+          business_meaning: >
+            Subconjunto de bajas que se materializan dentro de los primeros 30 días de la ventana de observación.
+            Utilizado para activar campañas de retención de emergencia (Call Center Outbound).
+
+      - name: revenue_at_risk_monthly
+        label: "Ingreso Mensual Recurrente en Riesgo (MRR at Risk)"
+        type: sum
+        expression: "SUM(CASE WHEN churn_binary = 1 THEN MonthlyCharges ELSE 0 END)"
+        unit: "USD"
+        owner_team: "Finance & Revenue Assurance"
+        ai_context:
+          synonyms: ["MRR perdido", "ingresos en riesgo por churn", "revenue loss"]
+          business_meaning: >
+            Suma de cargos mensuales recurrentes (MonthlyCharges) correspondientes a la cohorte en abandono.
+          translation_guardrail: >
+            Representa facturación bruta mensual recurrente; para impacto en margen de largo plazo,
+            utilizar siempre 'total_clv_at_risk'.
+
+      - name: total_clv_at_risk
+        label: "Valor de Vida del Cliente Total en Riesgo (CLV at Risk)"
+        type: sum
+        expression: "SUM(CASE WHEN churn_binary = 1 THEN clv_estimated ELSE 0 END)"
+        unit: "USD"
+        owner_team: "Finance & Executive Strategy"
+        ai_context:
+          synonyms: ["CLV perdido", "valor patrimonial en riesgo", "LTV at risk"]
+          business_meaning: >
+            Valor económico neto (asumiendo margen de contribución del 65%) comprometido por la pérdida de clientes.
+            Es la métrica North Star financiera para calcular el ROI de campañas de retención.
+
+      - name: network_friction_index
+        label: "Tasa Promedio de Llamadas Caídas (QoS Network Friction)"
+        type: average
+        expression: "AVG(dropped_calls_pct)"
+        unit: "percentage"
+        owner_team: "Network Engineering & Operations"
+        ai_context:
+          synonyms: ["fallos de red", "cortes de llamada", "degradación QoS"]
+          business_meaning: >
+            Indicador técnico de experiencia de red. Valores superiores al 5.0% combinados con fibra óptica
+            y caída de consumo ('data_usage_trend_pct < -15%') disparan alerta temprana de abandono técnico.
+

@@ -1,0 +1,67 @@
+{
+  "timestamp": "2026-10-26 16:27:51",
+  "baseline_samples": 4930,
+  "production_batch_samples": 2113,
+  "critical_drift_features_count": 0,
+  "moderate_drift_features_count": 0,
+  "retraining_trigger_activated": false,
+  "recommended_action": "CONTINUAR_MONITOREO_ESTANDAR",
+  "features_audit": {
+    "MonthlyCharges": {
+      "psi_score": 0.0018,
+      "ks_statistic": 0.014,
+      "ks_pvalue": "9.3052e-01",
+      "severity": "STABLE",
+      "status_label": "🟢 Estable / Sin Drift"
+    },
+    "tenure": {
+      "psi_score": 0.0032,
+      "ks_statistic": 0.0139,
+      "ks_pvalue": "9.3273e-01",
+      "severity": "STABLE",
+      "status_label": "🟢 Estable / Sin Drift"
+    },
+    "TotalCharges": {
+      "psi_score": 0.0074,
+      "ks_statistic": 0.0134,
+      "ks_pvalue": "9.4929e-01",
+      "severity": "STABLE",
+      "status_label": "🟢 Estable / Sin Drift"
+    },
+    "support_tickets_30d": {
+      "psi_score": 0.0019,
+      "ks_statistic": 0.02,
+      "ks_pvalue": "5.8678e-01",
+      "severity": "STABLE",
+      "status_label": "🟢 Estable / Sin Drift"
+    },
+    "dropped_calls_pct": {
+      "psi_score": 0.0022,
+      "ks_statistic": 0.0127,
+      "ks_pvalue": "9.6772e-01",
+      "severity": "STABLE",
+      "status_label": "🟢 Estable / Sin Drift"
+    },
+    "data_usage_gb": {
+      "psi_score": 0.0024,
+      "ks_statistic": 0.0273,
+      "ks_pvalue": "2.1675e-01",
+      "severity": "STABLE",
+      "status_label": "🟢 Estable / Sin Drift"
+    },
+    "data_usage_trend_pct": {
+      "psi_score": 0.0026,
+      "ks_statistic": 0.0178,
+      "ks_pvalue": "7.3099e-01",
+      "severity": "STABLE",
+      "status_label": "🟢 Estable / Sin Drift"
+    },
+    "payment_delay_days": {
+      "psi_score": 0.0031,
+      "ks_statistic": 0.02,
+      "ks_pvalue": "5.8482e-01",
+      "severity": "STABLE",
+      "status_label": "🟢 Estable / Sin Drift"
+    }
+  }
+}
